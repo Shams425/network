@@ -101,7 +101,6 @@
 
         /* --- CRITICAL ADVANCED PRINT CONFIGURATION --- */
         @page {
-            /* Forces the browser's rendering engine to drop default margins entirely */
             size: A4 portrait;
             margin: 2mm !important;
         }
@@ -143,7 +142,6 @@
             .voucher-grid {
                 display: grid !important;
                 gap: 1px;
-                /* Small layout separation to make cutting easier */
                 margin: 0 !important;
                 padding: 0 !important;
                 width: 100% !important;
@@ -155,9 +153,9 @@
                 break-inside: avoid;
                 width: 100% !important;
             }
-            
+
             .network-header {
-                backgroud-color: white !important;
+                background-color: white !important;
             }
         }
 
@@ -193,9 +191,8 @@
             text-align: center;
             font-weight: bold;
             padding: 3px;
-            background-color: #e6f7ff;
+            background-color: #fff;
             -webkit-print-color-adjust: exact;
-            /* Ensures header color prints */
             print-color-adjust: exact;
         }
 
@@ -225,7 +222,7 @@
                     </select>
                 </div>
 
-                <div class="form-group" id="usernamePrefixGroup">
+                <div class="form-group" id="usernamePrefixGroup" style="display: none;">
                     <label for="usernamePrefix">Username Prefix:</label>
                     <input type="text" id="usernamePrefix" value="user">
                 </div>
@@ -235,7 +232,7 @@
                     <input type="number" id="usernameLength" min="4" max="20" value="8">
                 </div>
 
-                <div style="display: none;" class="form-group" id="usernameCharsetGroup" style="display: none;">
+                <div class="form-group" id="usernameCharsetGroup">
                     <label for="usernameCharset">Username Characters:</label>
                     <select id="usernameCharset">
                         <option value="mixed">Letters & Numbers</option>
@@ -273,6 +270,7 @@
                         <option value="4">4 Columns</option>
                         <option value="5">5 Columns</option>
                         <option value="6" selected>6 Columns</option>
+                        <option value="7">7 Columns</option>
                     </select>
                 </div>
             </div>
@@ -293,8 +291,7 @@
                             <label for="dataLimit">Data Limit:</label>
                             <div style="display: flex;">
                                 <input type="number" id="dataLimit" min="1" value="500" style="flex: 1;">
-                                <select id="dataLimitUnit" style="width: 100px; margin-left: 10px;"
-                                    onchange=getDataLimit()>
+                                <select id="dataLimitUnit" style="width: 110px; margin-left: 10px;" onchange="getDataLimit()">
                                     <option value="1">Bytes</option>
                                     <option value="1024">KB</option>
                                     <option value="1048576" selected>MB</option>
@@ -305,11 +302,17 @@
 
                         <div class="form-group">
                             <div style="margin-bottom: 10px;">
-                                <label for="timeLimit">Time Limit (hours):</label>
-                                <input type="number" id="timeLimit" min="1" value="0">
+                                <label for="timeLimit">Time Limit:</label>
+                                <div style="display: flex;">
+                                    <input type="number" id="timeLimit" min="0" value="0" style="flex: 1;">
+                                    <select id="timeLimitUnit" style="width: 110px; margin-left: 10px;">
+                                        <option value="hours" selected>Hours</option>
+                                        <option value="minutes">Minutes</option>
+                                    </select>
+                                </div>
                             </div>
                             <div>
-                                <label for="timeLimit">Hotspot Profile</label>
+                                <label for="HSprofile">Hotspot Profile</label>
                                 <input type="text" id="HSprofile">
                             </div>
                             <div class="emailHotsopt" style="margin-top: 10px;">
@@ -348,7 +351,7 @@
                     </div>
                     <div class="checkbox-item">
                         <input type="checkbox" id="showTimeLimit">
-                        <label for="showDataLimit">Time Limit</label>
+                        <label for="showTimeLimit">Time Limit</label>
                     </div>
                 </div>
                 <div id="showForUserManager" style="display: none;">
@@ -382,9 +385,9 @@
         const hotspotLimitsCheck = document.getElementById("showForHotspot");
         const userProfile = document.getElementById("forUserManager");
         const userProfileCheck = document.getElementById("showForUserManager");
-        const profileName = document.getElementById("userManagerProfile")
-        const hsProfile = document.getElementById("HSprofile")
-        let showName = 1; //for naming the file (1 for the hostpot & 0 for the user-manager)
+        const profileName = document.getElementById("userManagerProfile");
+        const hsProfile = document.getElementById("HSprofile");
+        let showName = 1; // 1 for hotspot & 0 for user-manager
 
         // Toggle username options based on type
         document.getElementById('usernameType').addEventListener('change', function () {
@@ -393,46 +396,55 @@
             document.getElementById('usernameCharsetGroup').style.display = isRandom ? 'block' : 'none';
         });
 
-        //toggle the show usermanager profile input
+        // Toggle user-manager profile input
         function showUsersLimits() {
-            const userType = document.getElementById("userType").options[document.getElementById("userType").selectedIndex].text
+            const userType = document.getElementById("userType").options[document.getElementById("userType").selectedIndex].text;
             if (userType == 'Hotspot Users') {
-                hotspotLimits.style.display = 'block'
-                userProfile.style.display = 'none'
-                hotspotLimitsCheck.style.display = 'block'
-                userProfileCheck.style.display = 'none'
+                hotspotLimits.style.display = 'block';
+                userProfile.style.display = 'none';
+                hotspotLimitsCheck.style.display = 'block';
+                userProfileCheck.style.display = 'none';
                 showName = 1;
             } else {
-                hotspotLimits.style.display = 'none'
-                userProfile.style.display = 'block'
-                hotspotLimitsCheck.style.display = 'none'
-                userProfileCheck.style.display = 'block'
-                showName = 0
-
+                hotspotLimits.style.display = 'none';
+                userProfile.style.display = 'block';
+                hotspotLimitsCheck.style.display = 'none';
+                userProfileCheck.style.display = 'block';
+                showName = 0;
             }
-            console.log(" hello form show user-manager", userType)
         }
 
-        //getting the data limit unite value
-        let dataLimitUnitText = "MB"
+        // Getting the data limit unit value
+        let dataLimitUnitText = "MB";
 
         function getDataLimit() {
-            dataLimitUnitText = document.getElementById('dataLimitUnit').options[document.getElementById('dataLimitUnit').selectedIndex].text
-            console.log(dataLimitUnitText)
+            dataLimitUnitText = document.getElementById('dataLimitUnit').options[document.getElementById('dataLimitUnit').selectedIndex].text;
+        }
+
+        // Format time limit into MikroTik HH:MM:SS format
+        function formatMikrotikUptime(value, unit) {
+            if (!value || value <= 0) return "00:00:00";
+
+            const totalMinutes = unit === 'hours' ? Math.round(value * 60) : Math.round(value);
+            const hrs = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+
+            const hrsStr = String(hrs).padStart(2, '0');
+            const minsStr = String(mins).padStart(2, '0');
+
+            return `${hrsStr}:${minsStr}:00`;
         }
 
         const usedPasswords = new Set();
         const passwords = [];
 
         function generateUniquePassword(allpasswords, iterations, chartype) {
-
             for (let i = 0; i < allpasswords; i++) {
                 let password;
                 let attempts = 0;
-                const maxAttempts = 100; // Prevent infinite loops
+                const maxAttempts = 100;
 
                 do {
-                    // Generate random password
                     password = generateRandomPassword(iterations, chartype);
                     attempts++;
 
@@ -441,7 +453,6 @@
                     }
                 } while (usedPasswords.has(password));
 
-                // Store the generated password
                 usedPasswords.add(password);
                 passwords.push(password);
             }
@@ -454,15 +465,12 @@
             const numbers = "0123456789";
             let password = "";
 
-            let charset = ''
-            type == 'numbers' ? charset = numbers : charset = letters;
+            let charset = type == 'numbers' ? numbers : letters;
 
-            // Fill the rest with random characters
             for (let i = password.length; i < length; i++) {
                 password += charset.charAt(Math.floor(Math.random() * charset.length));
             }
 
-            // Shuffle the password to mix the required characters
             return password.split('').sort(() => Math.random() - 0.5).join('');
         }
 
@@ -479,48 +487,47 @@
             const columns = parseInt(document.getElementById('columns').value);
             const dataLimit = parseInt(document.getElementById('dataLimit').value);
             const dataLimitUnit = parseInt(document.getElementById('dataLimitUnit').value);
-            const timeLimit = parseFloat(document.getElementById('timeLimit').value);
+            const timeLimit = parseFloat(document.getElementById('timeLimit').value) || 0;
+            const timeLimitUnit = document.getElementById('timeLimitUnit').value;
             const hsProfile = document.getElementById('HSprofile').value;
             const userType = document.getElementById('userType').value;
             const email = document.getElementById('email').value;
             const showPassword = document.getElementById('showPassword').checked;
-            // const usermanager7Profile = document.getElementById('userManager7').value;
             const grid = document.getElementById('voucherGrid');
             grid.innerHTML = '';
             grid.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
 
-            generateUniquePassword(userCount, usernameLength, passwordType)
-
-            console.log(passwords)
-            console.log(hsProfile)
+            generateUniquePassword(userCount, usernameLength, passwordType);
 
             if (userType === 'hotspot') {
                 mikrotikScript += " /ip hotspot user\n";
             } else if (userType === 'usermanager6') {
                 mikrotikScript += " /tool user-manager user\n";
             } else if (userType === 'usermanager7') {
-                mikrotikScript += `/user-manager/user\n`
+                mikrotikScript += `/user-manager/user\n`;
             }
 
-            // this just for add it a comment show the date when genrating
-            //date part
+            // Date part
             const now = new Date();
             const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-            const month = months[now.getMonth()]
+            const month = months[now.getMonth()];
             const day = String(now.getDate()).padStart(2, '0');
             const year = now.getFullYear();
-            const datePart = `${month}/${day}/${year}`
+            const datePart = `${month}/${day}/${year}`;
 
-            //time part
+            // Time part
             const hours = String(now.getHours()).padStart(2, '0');
             const minutes = String(now.getMinutes()).padStart(2, '0');
             const seconds = String(now.getSeconds()).padStart(2, '0');
-            const timepart = `${hours}:${minutes}:${seconds}`
+            const timepart = `${hours}:${minutes}:${seconds}`;
 
             // Generate all voucher cards
-            let usernameProfile = []
+            let usernameProfile = [];
+            const formattedUptime = formatMikrotikUptime(timeLimit, timeLimitUnit);
+            const timeUnitArabic = timeLimitUnit === 'hours' ? 'ساعة' : 'دقيقة';
+
             for (let i = 0; i <= userCount - 1; i++) {
-                let username = passwords[i]
+                let username = passwords[i];
                 usernameProfile[i] = username;
 
                 const password = generateRandomPassword(passwordLength, passwordType);
@@ -564,7 +571,7 @@
                     cardHTML += `
                         <tr>
                             <td>الحجم</td>
-                            <td style="direction:ltr;-">${dataLimitDisplay}</td>
+                            <td style="direction:ltr;">${dataLimitDisplay}</td>
                         </tr>
                     `;
                 }
@@ -573,7 +580,7 @@
                     cardHTML += `
                         <tr>
                             <td>مدة الكرت</td>
-                            <td style="direction:ltr;">${timeLimit} ساعة</td>
+                            <td style="direction:ltr;">${timeLimit} ${timeUnitArabic}</td>
                         </tr>
                     `;
                 }
@@ -591,39 +598,43 @@
                 card.innerHTML = cardHTML;
                 grid.appendChild(card);
 
-
                 // Add to MikroTik script
                 if (userType === 'hotspot') {
-                    (showPassword) ? mikrotikScript += ` add comment="${datePart}#${timepart}" name="${username}" password="${password}" profile="${(hsProfile) ? hsProfile : "default"}" ${`${(email) ? `email="${email}"` : ""}`}` : mikrotikScript += ` add comment="${datePart}#${timepart}" name="${username}" profile=${hsProfile ? hsProfile : "default"} ${`${(email) ? `email="${email}"` : ""}`}`;
-                    mikrotikScript += ` limit-uptime=${parseInt(String(timeLimit)) == 0 ? `00:00:00` : parseInt(timeLimit) >= 10 ? `${timeLimit}:00:00` : `0${parseInt(timeLimit)}:00:00`} limit-bytes-total=${totalBytes}\n`;
+                    (showPassword)
+                        ? mikrotikScript += ` add comment="${datePart}#${timepart}" name="${username}" password="${password}" profile="${(hsProfile) ? hsProfile : "default"}" ${(email) ? `email="${email}"` : ""}`
+                        : mikrotikScript += ` add comment="${datePart}#${timepart}" name="${username}" profile=${hsProfile ? hsProfile : "default"} ${(email) ? `email="${email}"` : ""}`;
+                    mikrotikScript += ` limit-uptime=${formattedUptime} limit-bytes-total=${totalBytes}\n`;
                 } else if (userType === 'usermanager6') {
-                    (showPassword) ? mikrotikScript += ` add comment="${datePart}#${timepart}" customer=admin username="${username}" password="${password}"\n` : mikrotikScript += ` add comment="${datePart}#${timepart}" customer=admin username="${username}"\n`;
+                    (showPassword)
+                        ? mikrotikScript += ` add comment="${datePart}#${timepart}" customer=admin username="${username}" password="${password}"\n`
+                        : mikrotikScript += ` add comment="${datePart}#${timepart}" customer=admin username="${username}"\n`;
                 } else if (userType === 'usermanager7') {
-                    (showPassword) ? mikrotikScript += ` add comment="${datePart}#${timepart}" name="${username}" password="${password}"\n` : mikrotikScript += ` add comment="${datePart}#${timepart}" name="${username}"\n`;
+                    (showPassword)
+                        ? mikrotikScript += ` add comment="${datePart}#${timepart}" name="${username}" password="${password}"\n`
+                        : mikrotikScript += ` add comment="${datePart}#${timepart}" name="${username}"\n`;
                 }
             }
 
             if (userType === 'usermanager7') {
-                mikrotikScript += `\n/user-manager/user-profile\n`
+                mikrotikScript += `\n/user-manager/user-profile\n`;
                 for (let i = 0; i <= userCount - 1; i++) {
-                    mikrotikScript += ` add profile="${profileName.value}" user="${usernameProfile[i]}"\n`
+                    mikrotikScript += ` add profile="${profileName.value}" user="${usernameProfile[i]}"\n`;
                 }
-                usernameProfile = []
+                usernameProfile = [];
             }
 
             if (userType === 'usermanager6') {
                 for (let i = 0; i <= userCount - 1; i++) {
-
-                    mikrotikScript += ` /tool user-manager user create-and-activate-profile customer=admin profile=${profileName.value} numbers="${usernameProfile[i]}"\n`
+                    mikrotikScript += ` /tool user-manager user create-and-activate-profile customer=admin profile=${profileName.value} numbers="${usernameProfile[i]}"\n`;
                 }
-                usernameProfile = []
+                usernameProfile = [];
             }
 
             // Switch to print view
             document.getElementById('generatorPage').style.display = 'none';
             document.getElementById('printPage').style.display = 'block';
 
-            //download button
+            // Download button
             const blob = new Blob([mikrotikScript], {
                 type: 'text/plain'
             });
@@ -639,11 +650,10 @@
         function backToGenerator() {
             document.getElementById('printPage').style.display = 'none';
             document.getElementById('generatorPage').style.display = 'block';
-            usedPasswords.clear()
+            usedPasswords.clear();
             while (passwords.length > 0) {
-                passwords.pop()
+                passwords.pop();
             }
-            passwords.pop()
             mikrotikScript = "";
         }
 
