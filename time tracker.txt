@@ -41,3 +41,14 @@
         };
     };
 };
+
+
+===================================
+--- Profile Tap ---
+:local limit "01:00:00";
+:local curComment [/ip hotspot user get [find name=$user] comment];
+:if ([:typeof [:find $curComment "__start="]] = "nil") do={
+    :local d [/system clock get date];
+    :local t [/system clock get time];
+    /ip hotspot user set [find name=$user] comment="__start=$d $t;__limit=$limit";
+}
